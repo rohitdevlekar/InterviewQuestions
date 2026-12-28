@@ -3,10 +3,6 @@ using Microsoft.Extensions.Caching.Memory;
 
 Console.WriteLine("Hello, World!");
 
-
-PracticeSet ps = new PracticeSet();
-ps.stringOperation();
-
 // ============================================
 // TOP 100 C# INTERVIEW MACHINE TEST PROGRAMS
 // ============================================
