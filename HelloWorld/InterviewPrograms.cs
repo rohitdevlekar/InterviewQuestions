@@ -62,9 +62,19 @@ namespace HelloWorld
         public static char? P14_MostFrequentCharacter(string s) 
             => s.Length == 0 ? null : s.GroupBy(c => c).OrderByDescending(g => g.Count()).First().Key;
         public static string P15_LongestUniqueSubstring(string s) 
-        { var last = new Dictionary<char, int>(); int start = 0, best = 0, pos = 0; 
+        { 
+            var last = new Dictionary<char, int>(); 
+            int start = 0, best = 0, pos = 0; 
             for (int i = 0; i < s.Length; i++) 
-            { if (last.TryGetValue(s[i], out int k) && k >= start) start = k + 1; last[s[i]] = i; if (i - start + 1 > best) { best = i - start + 1; pos = start; } } return s.Substring(pos, best); }
+            { 
+                if (last.TryGetValue(s[i], out int k) && k >= start) 
+                    start = k + 1; last[s[i]] = i; 
+                if (i - start + 1 > best) 
+                { best = i - start + 1; pos = start; 
+                } 
+            }
+            return s.Substring(pos, best); 
+        }
         public static bool P16_IsRotation(string a, string b)
             => a.Length == b.Length && (a + a).Contains(b, StringComparison.Ordinal);
         public static string P17_RemoveSpecialCharacters(string s) => 
@@ -309,19 +319,75 @@ namespace HelloWorld
             } 
         }
         public sealed class P89_BusinessException(string message) : Exception(message);
-        public interface P90_IRepository<T> where T : class { void Add(T item); IReadOnlyList<T> GetAll(); }
-        public sealed class P90_InMemoryRepository<T> : P90_IRepository<T> where T : class { private readonly List<T> items = []; public void Add(T item) => items.Add(item); public IReadOnlyList<T> GetAll() => items.AsReadOnly(); }
+        public interface P90_IRepository<T> where T : class 
+        { void Add(T item); 
+        IReadOnlyList<T> GetAll(); 
+        }
+        public sealed class P90_InMemoryRepository<T> : P90_IRepository<T> where T : class 
+        { 
+            private readonly List<T> items = []; 
+            public void Add(T item) => items.Add(item); 
+            public IReadOnlyList<T> GetAll() => items.AsReadOnly(); 
+        }
         // ADVANCED 91-100
-        public static async Task<string> P91_AsyncMethod(CancellationToken ct = default) { await Task.Delay(100, ct); return "Completed"; }
-        public static async Task<int[]> P92_WhenAll(IEnumerable<int> values) => await Task.WhenAll(values.Select(async x => { await Task.Delay(10); return x * x; }));
-        public static int P93_ThreadSafeIncrement(int workers, int increments) { int counter = 0; Parallel.For(0, workers, _ => { for (int i = 0; i < increments; i++) Interlocked.Increment(ref counter); }); return counter; }
-        public static async Task<List<int>> P94_ProducerConsumer(IEnumerable<int> items) { var channel = Channel.CreateUnbounded<int>(); var producer = Task.Run(async () => { foreach (int x in items) await channel.Writer.WriteAsync(x); channel.Writer.Complete(); }); var result = new List<int>(); await foreach (int x in channel.Reader.ReadAllAsync()) result.Add(x); await producer; return result; }
-        public static T? P95_JsonRoundTrip<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value));
-        public static List<T> P96_Paginate<T>(IEnumerable<T> items, int page, int size) { if (page < 1 || size < 1) throw new ArgumentOutOfRangeException(); return items.Skip(checked((page - 1) * size)).Take(size).ToList(); }
-        public static async Task<T> P97_Retry<T>(Func<Task<T>> operation, int attempts = 3) { if (attempts < 1) throw new ArgumentOutOfRangeException(nameof(attempts)); for (int i = 1; ; i++) { try { return await operation(); } catch (Exception ex) when (ex is not OperationCanceledException && i < attempts) { await Task.Delay(100 * i); } } }
+        public static async Task<string> P91_AsyncMethod(CancellationToken ct = default) 
+        { 
+            await Task.Delay(100, ct); return "Completed"; 
+        }
+        public static async Task<int[]> P92_WhenAll(IEnumerable<int> values) 
+            => await Task.WhenAll(values.Select(async x => { 
+                await Task.Delay(10); return x * x; 
+            }));
+        public static int P93_ThreadSafeIncrement(int workers, int increments) 
+        { 
+            int counter = 0; Parallel.For(0, workers, _ => 
+            { 
+                for (int i = 0; i < increments; i++) 
+                    Interlocked.Increment(ref counter); }); 
+            return counter; 
+        }
+        public static async Task<List<int>> P94_ProducerConsumer(IEnumerable<int> items) 
+        { 
+            var channel = Channel.CreateUnbounded<int>(); 
+            var producer = Task.Run(async () => 
+            { 
+                foreach (int x in items) await channel.Writer.WriteAsync(x); 
+                channel.Writer.Complete(); }); 
+                var result = new List<int>(); 
+                await foreach (int x in channel.Reader.ReadAllAsync()) 
+                result.Add(x); 
+                await producer; 
+               return result; 
+            }
+        public static T? P95_JsonRoundTrip<T>(T value) 
+            => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value));
+        public static List<T> P96_Paginate<T>(IEnumerable<T> items, int page, int size) 
+        { 
+            if (page < 1 || size < 1) throw new ArgumentOutOfRangeException(); 
+            return items.Skip(checked((page - 1) * size)).Take(size).ToList(); 
+        }
+        public static async Task<T> P97_Retry<T>(Func<Task<T>> operation, int attempts = 3) 
+        { 
+            if (attempts < 1) throw new ArgumentOutOfRangeException(nameof(attempts)); 
+            for (int i = 1; ; i++) 
+            { 
+                try { return await operation(); 
+                } 
+                catch (Exception ex) when 
+                (ex is not OperationCanceledException && i < attempts) 
+                { await Task.Delay(100 * i); 
+                } 
+            } 
+        }
        // public static WebApplication P98_CreateCrudApi(string[] args) { var builder = WebApplication.CreateBuilder(args); var app = builder.Build(); var data = new Dictionary<int, string>(); app.MapGet("/items", () => Results.Ok(data)); app.MapGet("/items/{id:int}", (int id) => data.TryGetValue(id, out var name) ? Results.Ok(name) : Results.NotFound()); app.MapPost("/items/{id:int}", (int id, string name) => { if (data.ContainsKey(id)) return Results.Conflict(); data[id] = name; return Results.Created($"/items/{id}", name); }); app.MapPut("/items/{id:int}", (int id, string name) => { if (!data.ContainsKey(id)) return Results.NotFound(); data[id] = name; return Results.NoContent(); }); app.MapDelete("/items/{id:int}", (int id) => data.Remove(id) ? Results.NoContent() : Results.NotFound()); return app; }
         //public static IApplicationBuilder P99_CustomMiddleware(IApplicationBuilder app) => app.Use(async (context, next) => { context.Response.Headers["X-Interview-Test"] = "CSharp"; await next(context); });
-        public static T P100_Cached<T>(IMemoryCache cache, string key, Func<T> factory, TimeSpan duration) { if (cache.TryGetValue(key, out T? value)) return value!; T result = factory(); cache.Set(key, result, duration); return result; }
+        public static T P100_Cached<T>(IMemoryCache cache, string key, Func<T> factory, TimeSpan duration) 
+        { if (cache.TryGetValue(key, out T? value)) 
+                return value!; 
+            T result = factory(); 
+            cache.Set(key, result, duration); 
+            return result; 
+        }
     }
 
 }
